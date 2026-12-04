@@ -13,33 +13,19 @@ You can deploy your NetDaemon apps in several ways:
 The examples below use NetDaemon V7 on .NET 11. For existing projects, follow
 the [V7 migration guide](upgrade_to_v7.md) before deploying.
 
-## Deploying NetDAemon using the Home Assistant add-on
+## Deploying NetDaemon using the Home Assistant add-on
 
-Once added to Home Assistant,
-select **NetDaemon V7 (.NET 11)**. The add-on supports `aarch64` and `amd64`.
+The V7 add-on supports `aarch64` and `amd64`.
 
-1. Create a folder structure under your Home Assistant host configuration
-directory to store NetDaemon apps:
-
-```text
-/config/netdaemon7
-```
-
-2. Add the NetDaemon repository to the Home Assistant add-on store:
-
-```text
-https://github.com/net-daemon/homeassistant-addon
-```
-
-3. Install the NetDaemon add-on from Home Assistant add-on store:
-
-import NdAddOn from "./assets/netdaemon_add_on.png";
-
-<img src={NdAddOn} style={{width: 300}} />
+1. In the Home Assistant add-on store, add the NetDaemon repository at
+   `https://github.com/net-daemon/homeassistant-addon` if it is not already listed.
+2. Select **NetDaemon V7 (.NET 11)** and choose **Install**.
+3. Create `/config/netdaemon7` on your Home Assistant host to store your apps.
 
 ### Publish and copy compiled NetDaemon apps
 
-Publish the .NET project created from the CLI tool:
+Build your project with the .NET 11 SDK and use NetDaemon NuGet packages that
+match the add-on version. Publish the project with:
 
 ```bash
 dotnet publish -c Release -o [outputdir]
@@ -48,27 +34,20 @@ dotnet publish -c Release -o [outputdir]
 Copy all files and folders **within** the `[outputdir]`
 to `/config/netdaemon7` on your Home Assistant host.
 
-For more details how to make this step easier, see the tutorial
-[Publish NetDeamon apps with Powershell](user/tutorials/publish_script.md).
+To automate this step, see
+[Publish NetDaemon apps with PowerShell](../tutorials/publish_script.md).
 
 ### Configure the NetDaemon add-on
 
-In the add-on configuration, set `Application assembly` setting
-to the path for your project's entry assembly (DLL),
-relative to `/config/netdaemon7` folder.
-Optionally, specify a separate path for configurations.
+In the add-on's **Configuration** tab:
 
-This is an example of how the configuration should should look like,
- please replace the assembly name with your own assembly name:
+- **App configuration folder** defaults to `/config/netdaemon7`. Change it if
+  you deployed your apps to a different folder.
+- **Application assembly** is the path to your app's entry DLL relative to that
+  folder, for example `NetDaemonApps.dll`. Leave it empty for
+  [source deployment](development_source_deploy.md).
 
-import NdAddOnConfig from "./assets/add_on_configuration.png";
-
-<img src={NdAddOnConfig} style={{width: 500}} />
-
-The name of the assembly may be different or current dotnet version might
-be different for you. Ensure you're using the latest NetDaemon version and
-the corresponding .NET SDK. Make sure to always use the latest NetDaemon
-release.
+Save the configuration and start the add-on.
 
 ## Deploy using Docker and the official NetDaemon image
 
