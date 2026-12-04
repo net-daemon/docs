@@ -10,62 +10,44 @@ You can deploy your NetDaemon apps in several ways:
 - Using the NetDaemon Docker container
 - Custom deployment (will not be covered here)
 
-## Deploying NetDAemon using the Home Assistant add-on
+The examples below use NetDaemon V7 on .NET 11. For existing projects, follow
+the [V7 migration guide](upgrade_to_v7.md) before deploying.
 
-Once added to Home Assistant,
-select one of the V6 versions.
+## Deploying NetDaemon using the Home Assistant add-on
 
-1. Create a folder structure under your Home Assistant host configuration
-directory to store NetDaemon apps:
+The V7 add-on supports `aarch64` and `amd64`.
 
-```text
-/config/netdaemon6
-```
-
-2. Add the NetDaemon repository to the Home Assistant add-on store:
-
-```text
-https://github.com/net-daemon/homeassistant-addon
-```
-
-3. Install the NetDaemon add-on from Home Assistant add-on store:
-
-import NdAddOn from "./assets/netdaemon_add_on.png";
-
-<img src={NdAddOn} style={{width: 300}} />
+1. In the Home Assistant add-on store, add the NetDaemon repository at
+   `https://github.com/net-daemon/homeassistant-addon` if it is not already listed.
+2. Select **NetDaemon V7 (.NET 11)** and choose **Install**.
+3. Create `/config/netdaemon7` on your Home Assistant host to store your apps.
 
 ### Publish and copy compiled NetDaemon apps
 
-Publish the .NET project created from the CLI tool:
+Build your project with the .NET 11 SDK and use NetDaemon NuGet packages that
+match the add-on version. Publish the project with:
 
 ```bash
 dotnet publish -c Release -o [outputdir]
 ```
 
 Copy all files and folders **within** the `[outputdir]`
-to `/config/netdaemon6` on your Home Assistant host.
+to `/config/netdaemon7` on your Home Assistant host.
 
-For more details how to make this step easier, see the tutorial
-[Publish NetDeamon apps with Powershell](user/tutorials/publish_script.md).
+To automate this step, see
+[Publish NetDaemon apps with PowerShell](../tutorials/publish_script.md).
 
 ### Configure the NetDaemon add-on
 
-In the add-on configuration, set `Application assembly` setting
-to the path for your project's entry assembly (DLL),
-relative to `/config/netdaemon6` folder.
-Optionally, specify a separate path for configurations.
+In the add-on's **Configuration** tab:
 
-This is an example of how the configuration should should look like,
- please replace the assembly name with your own assembly name:
+- **App configuration folder** defaults to `/config/netdaemon7`. Change it if
+  you deployed your apps to a different folder.
+- **Application assembly** is the path to your app's entry DLL relative to that
+  folder, for example `NetDaemonApps.dll`. Leave it empty for
+  [source deployment](development_source_deploy.md).
 
-import NdAddOnConfig from "./assets/add_on_configuration.png";
-
-<img src={NdAddOnConfig} style={{width: 500}} />
-
-The name of the assembly may be different or current dotnet version might
-be different for you. Ensure you're using the latest NetDaemon version and
-the corresponding .NET SDK. Make sure to always use the latest NetDaemon
-release.
+Save the configuration and start the add-on.
 
 ## Deploy using Docker and the official NetDaemon image
 
@@ -80,9 +62,13 @@ to avoid potential breaking changes.
 
 ### Example Docker run configuration
 
+Replace `YOUR_V7_RELEASE_VERSION` with the stable V7 release version that matches
+your NetDaemon NuGet packages.
+
 ```bash
+NETDAEMON_VERSION=YOUR_V7_RELEASE_VERSION
 docker run -d \
-  --name netdaemon6 \
+  --name netdaemon7 \
   --restart=always \
   -e HomeAssistant__Host=192.168.1.4 \
   -e HomeAssistant__Token="eyJhbGciOiJIUz..." \
@@ -90,17 +76,23 @@ docker run -d \
   -e Logging__LogLevel__Default=Information \
   -e TZ=Europe/Stockholm \
   -v ~/netdaemon_config:/data \
-  netdaemon/netdaemon6
+  netdaemon/netdaemon7:"$NETDAEMON_VERSION"
 ```
 
-### Example using docker-compose.yaml for
+### Example using docker-compose.yaml
+
+Create a `.env` file next to your Compose file, replacing the placeholder with
+the stable V7 release version:
+
+```text title=".env"
+NETDAEMON_VERSION=YOUR_V7_RELEASE_VERSION
+```
 
 ```yaml
 services:
   netdaemon:
-    image: netdaemon/netdaemon6                 # use netdaemon/netdaemon6:ver 
-                                                # for specific version
-    container_name: netdaemon6
+    image: netdaemon/netdaemon7:${NETDAEMON_VERSION}
+    container_name: netdaemon7
     restart: always
     environment:
       - HomeAssistant__Host=your_ip_or_hostname # use host.docker.internal if HA in container (see section below)
@@ -114,6 +106,9 @@ services:
     # extra_hosts:                              # Enable if HA in 
     #     - "host.docker.internal:host-gateway" # container
 ```
+
+The same images are also available as `ghcr.io/net-daemon/netdaemon7` with
+matching version tags. V7 supports `linux/amd64` and `linux/arm64`.
 
 ### Environment variables
 
