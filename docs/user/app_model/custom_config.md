@@ -2,7 +2,7 @@
 id: app_model_custom_config
 title: Custom config
 ---
-This page describes how to create and configure a custom configuration provider. If you are happy with the standard config providers described in the [Instance applications](/user/app_model/instancing_apps.md) page then you don't need to read this page.
+This page describes how to create and configure a custom configuration provider. If you are happy with the standard config providers described in the [Instance applications](instancing_apps.md) page then you don't need to read this page.
 
 ### IOptions and ini Files
 
@@ -18,22 +18,22 @@ Within `program.cs` the `HostBuilder` startup instructs the framework to use the
 try
 {
     await Host.CreateDefaultBuilder(args)
-        .UseDefaultNetDaemonLogging()   
+        .UseNetDaemonDefaultLogging()   
         .UseNetDaemonAppSettings()// <-----
-        .UseNetDaemon()
+        .UseNetDaemonRuntime()
         .Build()
         .RunAsync();
     /// ...
 }
 ```
 
-This configuration builder uses the default [config source](https://docs.microsoft.com/dotnet/api/microsoft.extensions.hosting.host.createdefaultbuilder#microsoft-extensions-hosting-host-createdefaultbuilder(system-string())) as well as a YAML file source custom to NetDaemon, as described in the [Instance applications](user/app_model/instancing_apps.md) page.
+This configuration builder uses the default [config source](https://docs.microsoft.com/dotnet/api/microsoft.extensions.hosting.host.createdefaultbuilder#microsoft-extensions-hosting-host-createdefaultbuilder(system-string())) as well as a YAML file source custom to NetDaemon, as described in the [Instance applications](instancing_apps.md) page.
 
 To modify the config behavior we can create our own config provider within `program.cs`.
 
 :::note
 
-An in-depth description of host builders is beyond the scope of this article, but you can find more information on the [Microsoft Learn](https://docs.microsoft.com/aspnet/core/fundamentals/host/generic-host))
+An in-depth description of host builders is beyond the scope of this article, but you can find more information on the [Microsoft Learn](https://docs.microsoft.com/aspnet/core/fundamentals/host/generic-host)
 
 :::
 
@@ -45,13 +45,13 @@ Go to `program.cs` and remove or comment out the call to `UseNetDaemonAppSetting
 try
 {
     await Host.CreateDefaultBuilder(args)
-        .UseDefaultNetDaemonLogging()   
+        .UseNetDaemonDefaultLogging()   
         //.UseNetDaemonAppSettings()// <-----
         .ConfigureAppConfiguration((context, config) => config.AddIniFile("appsettings.ini", true, true))// <-----
         .ConfigureServices((context, services) =>// <-----
-            services.ConfigureNetDaemonServices(context.Configuration)// <-----
+            services.ConfigureNetDaemonServices()// <-----
         )// <-----
-        .UseNetDaemon()
+        .UseNetDaemonRuntime()
         .Build()
         .RunAsync();
     /// ...
@@ -101,14 +101,14 @@ Now that we created the class we will use to access the configuration we need to
 try
 {
     await Host.CreateDefaultBuilder(args)
-        .UseDefaultNetDaemonLogging()   
+        .UseNetDaemonDefaultLogging()   
         //.UseNetDaemonAppSettings()
         .ConfigureAppConfiguration((context, config) => config.AddIniFile("appsettings.ini", true, true))
         .ConfigureServices((context, services) =>
-            services.ConfigureNetDaemonServices(context.Configuration)
+            services.ConfigureNetDaemonServices()
                     .Configure<ConfigExample>(context.Configuration)// <-----
         )
-        .UseNetDaemon()
+        .UseNetDaemonRuntime()
         .Build()
         .RunAsync();
     /// ...
@@ -126,7 +126,7 @@ public class MyFancyApp
 
   public MyFancyApp(IOptions<ConfigExample> config, ILogger<MyFancyApp> logger)
   {
-    logger.LogInformation($"My config value is {config.MyConfigValue}");
+    logger.LogInformation($"My config value is {config.Value.MyConfigValue}");
   }
 }
 ```

@@ -2,7 +2,7 @@
 id: app_model_custom_logging
 title: Custom logging
 ---
-This page describes how to create and configure a custom logger. If you are happy with the standard logging described in the [Instance applications](/user/app_model/instancing_apps.md) page then this information probably won't be of interest to you.
+This page describes how to create and configure a custom logger. If you are happy with the standard logging described in the [Instance applications](instancing_apps.md) page then this information probably won't be of interest to you.
 
 ### ILogger and Serilog
 
@@ -18,15 +18,15 @@ Within `program.cs` the `HostBuilder` startup instructs the framework to use the
 try
 {
     await Host.CreateDefaultBuilder(args)
-        .UseDefaultNetDaemonLogging()   // <-----
-        .UseNetDaemon()
+        .UseNetDaemonDefaultLogging()   // <-----
+        .UseNetDaemonRuntime()
         .Build()
         .RunAsync();
     /// ...
 }
 ```
 
-This configuration builder creates a Console Sink logger with the minimum logging level defined in `appsettings.json`, as described in the [Instance applications](user/app_model/instancing_apps.md) page.
+This configuration builder creates a Console Sink logger with the minimum logging level defined in `appsettings.json`, as described in the [Instance applications](instancing_apps.md) page.
 
 To modify the logging behavior we can create our own logging configuration and replace the default one within `program.cs`.
 
@@ -73,7 +73,7 @@ Here we're stating that its entire behavior will be found in the `appsettings.js
 
 ### Step 2 - change program.cs to call the new configuration
 
-Go back to `program.cs` and remove or comment out the call to `UseDefaultNetDaemonLogging()` so that it now looks like this:
+Go back to `program.cs` and remove or comment out the call to `UseNetDaemonDefaultLogging()` so that it now looks like this:
 
 ```csharp
 try
@@ -81,9 +81,9 @@ try
     Environment.CurrentDirectory = AppDomain.CurrentDomain.BaseDirectory; // <-- Add if not present
     
     await Host.CreateDefaultBuilder(args)
-        //.UseDefaultNetDaemonLogging()   // <-- Remove
+        //.UseNetDaemonDefaultLogging()   // <-- Remove
         .UseCustomLogging()               // <-- Add
-        .UseNetDaemon()
+        .UseNetDaemonRuntime()
         .Build()
         .RunAsync();
     //...

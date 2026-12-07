@@ -107,7 +107,7 @@ The `ScheduleCron()` extension method uses [Cronos](https://github.com/HangfireI
 The `ISunEventScheduler` enables triggering an event at Dawn, Sunrise, Sunset and Dusk. The specific times are calculated everyday based on the coordinates you provide when registering the service.
 
 ```csharp
-public SunriseSchedulingApp(IHaContext ha, IScheduler scheduler)
+public SunriseSchedulingApp(IHaContext ha, ISunEventScheduler scheduler)
 {
     var entities = new Entities(ha); 
     scheduler.RunAtSunrise(() => entities.Light.Patio.TurnOff());
