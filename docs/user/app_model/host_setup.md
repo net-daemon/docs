@@ -7,10 +7,10 @@ Your `program.cs` builds a .NET host and registers NetDaemon on it with extensio
 
 Most methods come in two forms:
 
-- an `IServiceCollection` method (`Add...`), for `Host.CreateApplicationBuilder(args)` and `builder.Services`, which the current project template uses
-- an `IHostBuilder` method (`Use...`), for `Host.CreateDefaultBuilder(args)`
+- an `IServiceCollection` method (`Add...`), for `Host.CreateApplicationBuilder(args)` and `builder.Services`, which the [AppModel](app_model.md) example uses
+- an `IHostBuilder` method (`Use...`), for `Host.CreateDefaultBuilder(args)`, which the project templates use
 
-The two forms register the same services, so use the one that matches your host.
+The two forms register the same services, so use the one that matches your host. The exception is `UseNetDaemonAppSettings()`: only the `IHostBuilder` form also binds the `NetDaemon` settings section.
 
 ## Runtime and configuration
 
@@ -18,7 +18,7 @@ The two forms register the same services, so use the one that matches your host.
 |---|---|---|
 | `AddNetDaemonRuntime()` | `IServiceCollection` | Registers the runtime: the background service that keeps the connection to Home Assistant and loads and unloads apps, the Home Assistant client, the app-scoped `IHaContext`, and the `HomeAssistant` settings section |
 | `UseNetDaemonRuntime()` | `IHostBuilder` | Same as `AddNetDaemonRuntime()` |
-| `UseNetDaemonAppSettings()` | `IHostApplicationBuilder` | Adds the YAML app configuration files from the folder set in `NetDaemon:ApplicationConfigurationFolder` to the configuration |
+| `UseNetDaemonAppSettings()` | `IHostApplicationBuilder` | Adds the YAML app configuration files from the folder set in `NetDaemon:ApplicationConfigurationFolder` to the configuration. Unlike the `IHostBuilder` form, it doesn't bind the `NetDaemon` settings section. Call `ConfigureNetDaemonServices()` for that |
 | `UseNetDaemonAppSettings()` | `IHostBuilder` | Calls `RegisterAppSettingsJsonToHost()`, `RegisterYamlSettings()` and `ConfigureNetDaemonServices()` |
 | `RegisterAppSettingsJsonToHost()` | `IHostBuilder` | Adds `appsettings.json` to the host configuration, so its values can be used in `ConfigureAppConfiguration` |
 | `RegisterYamlSettings()` | `IHostBuilder` | Adds the YAML app configuration files from the folder set in `NetDaemon:ApplicationConfigurationFolder`. Call `RegisterAppSettingsJsonToHost()` first |
@@ -55,6 +55,12 @@ hostBuilder.ConfigureAppConfiguration((context, config) =>
 | `AddNetDaemonAppModel()` | Registers the basic services of the application model. The methods above call it for you, so you only need it when you build your own host |
 
 All of these extend `IServiceCollection`.
+
+:::note
+
+`AddAppsFromSource()` reads `NetDaemon:ApplicationConfigurationFolder` as soon as you call it. With `Host.CreateApplicationBuilder`, call `builder.Services.ConfigureNetDaemonServices()` before `AddAppsFromSource()`. Otherwise the folder is empty and NetDaemon fails at startup.
+
+:::
 
 ### Registering services from source-deployed apps
 
