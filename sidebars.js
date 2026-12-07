@@ -34,6 +34,7 @@ module.exports = {
           },
           items: [
             'user/app_model/app_model',
+            'user/app_model/app_model_host_setup',
             'user/app_model/app_model_instancing',
             'user/app_model/app_model_advanced_config',
             'user/app_model/app_model_custom_logging',
