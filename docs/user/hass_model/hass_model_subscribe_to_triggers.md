@@ -98,7 +98,7 @@ of a extension method that will subscribe to button events using MQTT triggers:
 ```csharp
 public static class TriggerManagerExtensions
 {
-    public static IObservable<String?> RegisterMqttButtonhActionTrigger(this ITriggerManager triggerManager, object mqttDeviceName)
+    public static IObservable<String?> RegisterMqttButtonActionTrigger(this ITriggerManager triggerManager, object mqttDeviceName)
     {
         var triggerTopic = triggerManager.RegisterTrigger(new 
                 {
