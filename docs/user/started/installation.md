@@ -121,6 +121,7 @@ The Docker container needs these environment variables to run properly.
 | `HomeAssistant__Ssl`                       | Set to True if SSL is used to access Home Assistant.                                                                                                               |
 | `HomeAssistant__Token`                       | A Long Lived Access Token(LLAT) that NetDaemon can use for the communication with Home Assistant.                                                                        |
 | `HomeAssistant__InsecureBypassCertificateErrors`                       | Ignores certificate errors. Please use at own risk.                                                                        |
+| `HomeAssistant__WebsocketPath`              | Path to the Home Assistant websocket API (defaults to `api/websocket`). The add-on sets this to `core/websocket`; you normally don't need to change it. |
 | `NetDaemon__ApplicationAssembly`            | DLL name for compiled deployments (omit for source deployments) `dllname.dll` |
 | `Logging__LogLevel__Default`                | Defaults to Information, values are (Trace, Debug, Information, Warning, Error)                                                                                         |
 | `TZ`                                        | You will need to set container time zone to make the scheduler work properly                                                                                            |

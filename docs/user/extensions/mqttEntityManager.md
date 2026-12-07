@@ -60,6 +60,8 @@ Optional Mqtt Parameters:
 - UserName - default `null`
 - Password - default `null`
 - DiscoveryPrefix - default `homeassistant`
+- UseTls - default `false`. Set to `true` to connect to the broker over TLS
+- AllowUntrustedCertificates - default `false`. Set to `true` to accept broker certificates that are not trusted by the operating system's certificate store
 
 ### Injecting the Entity Manager
 

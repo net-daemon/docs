@@ -82,10 +82,27 @@ The settings for the code generator can also be set from the command line. This 
 
 | switch | |
 |---     |--|
-| -host  | Host of the NetDaemon instance
-| -port  | Port of the NetDaemon instance
+| -host  | Host of the Home Assistant instance
+| -port  | Port of the Home Assistant instance
 | -ssl   | `true` to connect over ssl; otherwise `false`
 | -token | A long lived Home Assistant token
+| -bypass-cert | `true` to ignore certificate errors. This is insecure; use at your own risk
 | -o     | The output file to generate
+| -f     | The folder for the metadata files, and for the generated files when `-fpe` is used
+| -fpe   | Generate one file per generated class in the output folder instead of a single file. `-o` is ignored
 | -ns    | The namespace to use for the generated code
+| -help  | Show the usage text and exit
+
+## Configuration settings
+
+The generator reads the `CodeGeneration` section of your configuration file:
+
+| Setting | Default | Description |
+|---      |---      |---          |
+| `Namespace` | `HomeAssistantGenerated` | The namespace to use for the generated code. Same as `-ns` |
+| `OutputFile` | `HomeAssistantGenerated.cs` | The file to generate. Same as `-o` |
+| `OutputFolder` | `NetDaemonCodegen` | The folder for the metadata files, and for the generated files when `-fpe` is used. Same as `-f` |
+| `UseAttributeBaseClasses` | `false` | **Deprecated.** Makes the generated attribute records derive from the built-in attribute base classes. The generator now includes default metadata that gives the same result, and prints a warning when this is enabled |
+
+The generator saves the entity and service metadata it reads from Home Assistant as `EntityMetaData.json` and `ServicesMetaData.json` in the output folder. On the next run it merges the saved entity metadata with the current entities, so attributes that an entity only reports in some states (for example a light's brightness) are kept.
 
