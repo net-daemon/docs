@@ -45,7 +45,7 @@ Install-Package NetDaemon.Extensions.Scheduling
 You can get an instance of the `IScheduler` interface by simply injecting it into your apps constructor:
 
 ```csharp
-using System.Reactive.Concurrency.Scheduler; 
+using System.Reactive.Concurrency;
 
 [NetDaemonApp]
 class MyApp(IScheduler scheduler)
@@ -63,7 +63,7 @@ __IScheduler.Now always returns UTC. Use `Now.LocalDateTime` to get the current 
 For Sun Events, inject the `ISunEventScheduler` instance into your app.
 
 ```csharp
-using System.Reactive.Concurrency.Scheduler; 
+using NetDaemon.Extensions.Scheduler.SunEvents;
 
 [NetDaemonApp]
 class MyApp(ISunEventScheduler sunEventScheduler)
@@ -102,18 +102,74 @@ The first argument of this method is a [Cron expression](https://en.wikipedia.or
 
 The `ScheduleCron()` extension method uses [Cronos](https://github.com/HangfireIO/Cronos) to parse your Cron expression. See its docs for the exact specification.
 
-### Sun Events
-
-The `ISunEventScheduler` enables triggering an event at Dawn, Sunrise, Sunset and Dusk. The specific times are calculated everyday based on the coordinates you provide when registering the service.
+To schedule with a precision of seconds, use a Cron expression with six fields, where the first field is the second, and pass `hasSeconds: true`:
 
 ```csharp
-public SunriseSchedulingApp(IHaContext ha, IScheduler scheduler)
+// Every 30 seconds
+scheduler.ScheduleCron("*/30 * * * * *", () => entities.Light.Living.Toggle(), hasSeconds: true);
+```
+
+`ScheduleCron()` returns an `IDisposable`. Dispose it to cancel the schedule.
+
+### Run periodically from a start time
+
+The `RunEvery()` extension method on `IScheduler` runs an action periodically, starting at a given time:
+
+```csharp
+// Every hour, starting at the next full hour
+var now = scheduler.Now;
+var nextHour = new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, 0, 0, now.Offset).AddHours(1);
+scheduler.RunEvery(TimeSpan.FromHours(1), nextHour, () => entities.Light.Living.TurnOff());
+```
+
+### Sun Events
+
+The `ISunEventScheduler` enables triggering an event at Dawn, Sunrise, Sunset and Dusk. The specific times are calculated everyday based on the coordinates you provide when registering the service with `AddSunEventScheduler(latitude, longitude)`.
+
+| Method | Runs the action |
+|---|---|
+| `RunAtDawn(Action action)` | at civil dawn |
+| `RunAtSunrise(Action action)` | at sunrise |
+| `RunAtSunset(Action action)` | at sunset |
+| `RunAtDusk(Action action)` | at civil dusk |
+
+Each method returns an `IDisposable`. Dispose it to cancel the schedule.
+
+```csharp
+public SunriseSchedulingApp(IHaContext ha, ISunEventScheduler scheduler)
 {
     var entities = new Entities(ha); 
     scheduler.RunAtSunrise(() => entities.Light.Patio.TurnOff());
 }
 ```
 
+### INetDaemonScheduler
+
+`AddNetDaemonScheduler()` also registers `INetDaemonScheduler`, a simpler alternative to the `IScheduler` extension methods. Inject it into your app like `IScheduler`:
+
+| Member | Description |
+|---|---|
+| `RunIn(TimeSpan timespan, Action action)` | Runs the action once, after `timespan` |
+| `RunAt(DateTimeOffset timeOffset, Action action)` | Runs the action once, at `timeOffset` |
+| `RunEvery(TimeSpan period, Action action)` | Runs the action every `period` |
+| `RunEvery(TimeSpan period, DateTimeOffset startTime, Action action)` | Runs the action every `period`, starting at `startTime` |
+| `Now` | The current time of the scheduler |
+
+Each `Run...` method returns an `IDisposable`. Dispose it to cancel the schedule. If the action throws an exception, the exception is logged and a periodic schedule keeps running. After the app stops, scheduled actions no longer run.
+
+```csharp
+using NetDaemon.Extensions.Scheduler;
+
+[NetDaemonApp]
+class MyApp
+{
+    public MyApp(IHaContext ha, INetDaemonScheduler scheduler)
+    {
+        var entities = new Entities(ha);
+        scheduler.RunEvery(TimeSpan.FromMinutes(5), () => entities.Light.Living.Toggle());
+    }
+}
+```
 
 ## Unit testing scheduling apps
 
