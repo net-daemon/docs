@@ -91,6 +91,8 @@ Besides adding your class or minimal apps, this example shows:
 
 `AddNetDaemonStateManager()` will allow the apps in your host to be stopped and started via the Home Assistant user interface. If the State Manager is added, it will create an input_boolean entity in Home Assistant for each app. Switching this input_bool On and Off will start and stop the corresponding NetDaemon App
 
+See the [Host setup reference](host_setup.md) for all the methods you can use in `program.cs`.
+
 ## Application Lifecycle
 
 An application can be _started_, _initialized_ and _stopped_ by the NetDaemon runtime.
