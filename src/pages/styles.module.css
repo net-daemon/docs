@@ -130,6 +130,7 @@
 }
 
 .codeWrap {
+  container-type: inline-size;
   position: relative;
   min-width: 0;
 }
@@ -143,25 +144,45 @@
   filter: blur(34px);
 }
 
-.languagePill {
+.scene {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.scene video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+}
+
+.playback {
   position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  z-index: 2;
-  padding: 0.2rem 0.45rem;
-  color: #b7c1d9;
-  font-size: 0.8rem;
-  background: rgba(134, 151, 184, 0.12);
-  border-radius: 999px;
+  bottom: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1px solid #889ee755;
+  background: #081125e6;
+  color: #d3e2ff;
+  cursor: pointer;
+}
+
+.playback:hover,
+.playback:focus-visible {
+  border-color: #9adaff;
+  background: #1b2b4d;
 }
 
 .codePanel {
-  min-height: 24rem;
-  padding: 2rem;
+  padding: 1rem 0;
   margin: 0;
   overflow: auto;
   color: #e9f2ff;
-  font-size: 0.78rem;
+  font-size: clamp(0.7rem, 2.75cqw, 1rem);
   line-height: 1.65;
   background:
     linear-gradient(180deg, rgba(11, 24, 45, 0.94), rgba(3, 10, 22, 0.96)),
@@ -179,20 +200,42 @@
 
 .codeLine {
   display: block;
-  min-height: 1.65em;
+  padding: 0 1ch 0 2ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-left: 3px solid transparent;
 }
 
-.keyword {
-  color: #8f7dff;
+@media (prefers-reduced-motion: no-preference) {
+  .codeLine {
+    transition: background-color 180ms, border-color 180ms;
+  }
 }
 
-.namespace,
-.type {
-  color: #45c0ff;
+.sensor {
+  background: #0c2b43;
+  border-color: #45d5ff;
 }
 
-.attribute {
-  color: #56e39f;
+.action {
+  background: #291c48;
+  border-color: #c997ff;
+}
+
+.lit {
+  background: #342718;
+  border-color: #ffd285;
+}
+
+@container (max-width: 530px) {
+  .codePanel {
+    font-size: clamp(0.78rem, 3.8cqw, 0.9rem);
+  }
+
+  .command {
+    display: block;
+    padding-left: 6ch;
+  }
 }
 
 .property {
@@ -447,10 +490,6 @@
     justify-self: start;
   }
 
-  .codePanel {
-    min-height: 20rem;
-  }
-
   .features {
     margin-top: 3.5rem;
   }
@@ -474,7 +513,7 @@
   }
 
   .heroContent h1 {
-    font-size: 2.65rem;
+    font-size: min(2.65rem, 11.5vw);
   }
 
   .lede {
@@ -498,20 +537,6 @@
   .buttonIcon {
     width: 1.45rem;
     height: 1.45rem;
-  }
-
-  .languagePill {
-    top: 0.75rem;
-    right: 0.75rem;
-    font-size: 0.82rem;
-  }
-
-  .codePanel {
-    max-height: min(62vh, 30rem);
-    min-height: 22rem;
-    padding: 1.55rem 1.15rem;
-    font-size: 0.92rem;
-    line-height: 1.7;
   }
 
   .featureCard,

@@ -1,109 +1,20 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import classnames from 'classnames';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
-const codePreview = [
-  [
-    { token: 'keyword', text: 'using' },
-    { text: ' ' },
-    { token: 'namespace', text: 'System' },
-    { text: ';' },
-  ],
-  [
-    { token: 'keyword', text: 'using' },
-    { text: ' ' },
-    { token: 'namespace', text: 'System.Reactive.Linq' },
-    { text: ';' },
-  ],
-  [
-    { token: 'keyword', text: 'using' },
-    { text: ' ' },
-    { token: 'namespace', text: 'NetDaemon.AppModel' },
-    { text: ';' },
-  ],
-  [
-    { token: 'keyword', text: 'using' },
-    { text: ' ' },
-    { token: 'namespace', text: 'NetDaemon.HassModel' },
-    { text: ';' },
-  ],
-  [
-    { token: 'keyword', text: 'using' },
-    { text: ' ' },
-    { token: 'namespace', text: 'HomeAssistantGenerated' },
-    { text: ';' },
-  ],
-  [],
-  [
-    { text: '[' },
-    { token: 'attribute', text: 'NetDaemonApp' },
-    { text: ']' },
-  ],
-  [
-    { token: 'keyword', text: 'public' },
-    { text: ' ' },
-    { token: 'keyword', text: 'class' },
-    { text: ' ' },
-    { token: 'type', text: 'ExampleAppHaContext' },
-  ],
-  [{ text: '{' }],
-  [
-    { text: '    ' },
-    { token: 'keyword', text: 'public' },
-    { text: ' ' },
-    { token: 'type', text: 'ExampleAppHaContext' },
-    { text: '(' },
-    { token: 'type', text: 'IHaContext' },
-    { text: ' ha)' },
-  ],
-  [{ text: '    {' }],
-  [
-    { text: '        ' },
-    { token: 'keyword', text: 'var' },
-    { text: ' entities = ' },
-    { token: 'keyword', text: 'new' },
-    { text: ' ' },
-    { token: 'type', text: 'Entities' },
-    { text: '(ha);' },
-  ],
-  [],
-  [
-    { text: '        entities.' },
-    { token: 'property', text: 'BinarySensor' },
-    { text: '.' },
-    { token: 'property', text: 'OfficeMotion' },
-  ],
-  [
-    { text: '            .' },
-    { token: 'method', text: 'StateChanges' },
-    { text: '()' },
-  ],
-  [
-    { text: '            .' },
-    { token: 'method', text: 'Where' },
-    { text: '(e => e.' },
-    { token: 'property', text: 'New' },
-    { text: '.' },
-    { token: 'method', text: 'IsOn' },
-    { text: '())' },
-  ],
-  [
-    { text: '            .' },
-    { token: 'method', text: 'Subscribe' },
-    { text: '(_ => entities.' },
-    { token: 'property', text: 'Light' },
-    { text: '.' },
-    { token: 'property', text: 'Office' },
-    { text: '.' },
-    { token: 'method', text: 'TurnOn' },
-    { text: '());' },
-  ],
-  [{ text: '    }' }],
-  [{ text: '}' }],
-];
+// Cue times in seconds in office-motion.mp4. Pausing or looping the video
+// keeps the highlighted expression in sync without a separate timer.
+function getCue(time) {
+  if (time < 0.86 || time >= 12.5) return null;
+  if (time < 2.62) return 'motion';
+  if (time < 3.7) return 'change';
+  if (time < 5.16) return 'filter';
+  if (time < 8.09) return 'command';
+  return 'lit';
+}
 
 const features = [
   {
@@ -246,21 +157,93 @@ function FeatureCard({ icon, image, title, description }) {
   );
 }
 
-function CodePanel() {
+function AutomationDemo() {
+  const videoRef = useRef(null);
+  const [enabled, setEnabled] = useState(null);
+  const [visible, setVisible] = useState(false);
+  const [cue, setCue] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => setEnabled(!motion.matches);
+    let inView = false;
+    const updateVisibility = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updateVisibility();
+    });
+
+    updatePreference();
+    observer.observe(video);
+    motion.addEventListener('change', updatePreference);
+    document.addEventListener('visibilitychange', updateVisibility);
+
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', updatePreference);
+      document.removeEventListener('visibilitychange', updateVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!enabled || !visible) {
+      video.pause();
+      return;
+    }
+
+    video.play().catch((error) => {
+      if (error.name !== 'AbortError') setEnabled(false);
+    });
+    return () => video.pause();
+  }, [enabled, visible]);
+
+  const playing = enabled && visible;
+
   return (
-    <div className={styles.codeWrap} aria-label="NetDaemon C# automation example">
-      <div className={styles.languagePill}>C#</div>
-      <pre className={styles.codePanel}>
+    <div className={styles.codeWrap}>
+      <div className={styles.scene}>
+        <video
+          ref={videoRef}
+          muted
+          playsInline
+          loop
+          preload="none"
+          poster={useBaseUrl('/img/office-motion.webp')}
+          src={useBaseUrl('/video/office-motion.mp4')}
+          aria-label="NetDaemon responds to motion through Home Assistant and turns on the office light."
+          onTimeUpdate={(event) => setCue(getCue(event.currentTarget.currentTime))}
+          onError={() => setFailed(true)}
+        />
+        {enabled !== null && !failed && (
+          <button
+            className={styles.playback}
+            type="button"
+            aria-label={playing ? 'Pause animation' : 'Play animation'}
+            onClick={() => setEnabled(!playing)}>
+            <svg viewBox="0 0 20 20" fill="currentColor" width="17" height="17" aria-hidden="true">
+              <path d={playing ? 'M4 3H8V17H4ZM12 3H16V17H12Z' : 'M5 2L18 10 5 18Z'} />
+            </svg>
+          </button>
+        )}
+      </div>
+      <pre className={styles.codePanel} aria-label="NetDaemon C# automation example">
         <code>
-          {codePreview.map((line, lineIndex) => (
-            <span className={styles.codeLine} key={lineIndex}>
-              {line.map((part, partIndex) => (
-                <span className={part.token ? styles[part.token] : undefined} key={partIndex}>
-                  {part.text}
-                </span>
-              ))}
-            </span>
-          ))}
+          <span className={classnames(styles.codeLine, cue === 'motion' && styles.sensor)}>
+            entities.<span className={styles.property}>BinarySensor.OfficeMotion</span>
+          </span>
+          <span className={classnames(styles.codeLine, cue === 'change' && styles.sensor)}>
+            {'    .'}<span className={styles.method}>StateChanges</span>()
+          </span>
+          <span className={classnames(styles.codeLine, cue === 'filter' && styles.action)}>
+            {'    .'}<span className={styles.method}>Where</span>(e =&gt; e.<span className={styles.property}>New</span>.<span className={styles.method}>IsOn</span>())
+          </span>
+          <span className={classnames(styles.codeLine, cue === 'command' && styles.action, cue === 'lit' && styles.lit)}>
+            {'    .'}<span className={styles.method}>Subscribe</span>(_ =&gt;{' '}
+            <span className={styles.command}>entities.<span className={styles.property}>Light.Office</span>.<span className={styles.method}>TurnOn</span>());</span>
+          </span>
         </code>
       </pre>
     </div>
@@ -352,7 +335,7 @@ export default function Home() {
                 </Link>
               </div>
             </div>
-            <CodePanel />
+            <AutomationDemo />
           </div>
         </section>
 
