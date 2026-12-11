@@ -303,6 +303,12 @@ _entities.BinarySensor.WasherDoor
 | `ClearOnAppStop` | `false` | Clears active pending notifications when the app is stopped or reloaded. |
 | `AdditionalData` | `null` | Escape hatch dictionary merged into the notification `data` payload for platform-specific keys. |
 
+:::tip
+
+Explicit `Tag` values are shared per device in Home Assistant—sending a notification with the same tag replaces the existing notification on the device. Use app-specific tag names (or leave `Tag` unset to auto-generate a unique tag) unless two apps intentionally share and update the same notification.
+
+:::
+
 ## Testing and low-level service calls
 
 * **Unit testing:** `INotificationService` is registered as scoped per app and can be mocked directly when injected, or tested end-to-end against a mocked/faked `IHaContext` (including deterministic timeout testing via .NET's `TimeProvider`).
