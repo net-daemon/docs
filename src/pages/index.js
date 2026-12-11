@@ -189,6 +189,35 @@ function AutomationDemo() {
 
   useEffect(() => {
     const video = videoRef.current;
+    let frameId;
+    let previousCue = null;
+
+    function syncCue() {
+      const nextCue = getCue(video.currentTime);
+      if (nextCue === previousCue) return;
+      previousCue = nextCue;
+
+      // Speed up only the signal from the motion sensor to the lamp.
+      const speed = nextCue && nextCue !== 'lit' ? 1.2 : 1;
+      if (video.playbackRate !== speed) video.playbackRate = speed;
+      setCue(nextCue);
+    }
+
+    function onFrame() {
+      syncCue();
+      frameId = video.requestVideoFrameCallback(onFrame);
+    }
+
+    video.addEventListener('timeupdate', syncCue);
+    if (video.requestVideoFrameCallback) frameId = video.requestVideoFrameCallback(onFrame);
+    return () => {
+      video.removeEventListener('timeupdate', syncCue);
+      if (frameId !== undefined) video.cancelVideoFrameCallback(frameId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
     if (!enabled || !visible) {
       video.pause();
       return;
@@ -214,7 +243,6 @@ function AutomationDemo() {
           poster={useBaseUrl('/img/office-motion.webp')}
           src={useBaseUrl('/video/office-motion.mp4')}
           aria-label="NetDaemon responds to motion through Home Assistant and turns on the office light."
-          onTimeUpdate={(event) => setCue(getCue(event.currentTarget.currentTime))}
           onError={() => setFailed(true)}
         />
         {enabled !== null && !failed && (
