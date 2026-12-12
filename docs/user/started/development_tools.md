@@ -8,15 +8,21 @@ dev container for VSCode.
 
 ## Visual Studio
 
-You should be all set, so skip to step 3.
-:::note
+To deploy a compiled app to the Home Assistant add-on, right-click your project
+in **Solution Explorer**, select **Publish**, and create a **Folder** profile.
 
-To use Visual Studio's publish feature first install & configure the [Samba share Home Assistant addon](https://github.com/home-assistant/addons/blob/52bafd68185080e9b1a1d6b6c501ab96705d73f9/samba/DOCS.md), then configure your VS publish options:
+| Setting | Value for NetDaemon V7 |
+| --- | --- |
+| Configuration | `Release` |
+| Target framework | `net11.0` |
+| Deployment mode | Framework-dependent |
+| Target location | `./publish` |
 
-![Visual studio profile settings](/img/docs/started/vs_publish_config.jpg)
-
-Now you can publish to quickly deploy files, and restart NetDaemon to run them.
-:::
+Publish the project and copy the **contents** of the output folder to
+`/config/netdaemon7` on your Home Assistant host. You can use the
+[Samba share add-on](https://github.com/home-assistant/addons/blob/52bafd68185080e9b1a1d6b6c501ab96705d73f9/samba/DOCS.md)
+to transfer the files. Set [Application assembly](upgrade_to_v7.md#home-assistant-add-on)
+to your app's entry DLL and restart the add-on.
 
 ## Visual Studio Code
 
