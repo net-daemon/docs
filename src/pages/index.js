@@ -198,7 +198,7 @@ function AutomationDemo() {
       previousCue = nextCue;
 
       // Speed up only the signal from the motion sensor to the lamp.
-      const speed = nextCue && nextCue !== 'lit' ? 1.2 : 1;
+      const speed = nextCue && nextCue !== 'lit' ? 1.5 : 1;
       if (video.playbackRate !== speed) video.playbackRate = speed;
       setCue(nextCue);
     }
