@@ -6,6 +6,20 @@ title: NetDaemon
 NetDaemon provides the capability to write home automations for Home Assistant in C#.
 The current version is V7 and uses .NET 11 and C# 14.
 
+<div className="doc-topics">
+
+- [Getting started](started/get_started.md)
+- [AppModel](app_model/app_model.md)
+- [HassModel API](hass_model/hass_model.md)
+- [Advanced](advanced/calling_ha_api.md)
+- [Extensions](extensions/scheduling.md)
+- [Tutorials](tutorials/publish_script.md)
+- [Troubleshooting](troubleshooting/call_service.md)
+- [Developer](../developer/index.md)
+- [Community](../community/sponsor.md)
+
+</div>
+
 ## About NetDaemon
 
 Runtime version 7 uses the Docker image `netdaemon/netdaemon7` and the
