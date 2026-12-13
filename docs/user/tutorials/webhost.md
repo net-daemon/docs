@@ -3,6 +3,9 @@ id: webhost
 title: Add webserver to NetDaemon
 ---
 
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
 ## Goal
 
 This guide shows how to tweak the original NetDaemon template in order to spin up a Kestrel webserver that hosts
@@ -83,10 +86,38 @@ app.MapFallbackToPage("/_Host");
 await app.RunAsync();
 ```
 
-Starting the project with F5 Debug mode runs the ND Apps.
-You can easily check the added functionality hosted on Kestrel from a browser.
+### Check the running app
 
-![](/img/docs/tutorials/webhost_1_output.png)
+Start the project with **F5**. Open `http://localhost:10000/mini` in a browser.
+The other examples require the sample controller and Blazor counter page respectively.
+
+<Tabs>
+<TabItem value="mini" label="/mini">
+
+```text title="Minimal API"
+Hello from Minimal API!
+```
+
+</TabItem>
+<TabItem value="controller" label="/api/test">
+
+```text title="Example controller response"
+Hello from Controller!
+```
+
+</TabItem>
+<TabItem value="counter" label="/counter">
+
+```text title="Example Blazor page"
+Sun: below_horizon
+UTC: 19:47
+Current count: 48
+```
+
+The sun state and time come from Home Assistant. The counter updates every second.
+
+</TabItem>
+</Tabs>
 
 When adding Blazor artifacts from a different solution, search for all occurrences of the old project name and replace it with the new namespace.
 In case you still run into problems, close and reopen Visual Studio.
@@ -135,21 +166,41 @@ how easy it is to inject the ND services and use the generated HA classes.
 }
 ```
 
-Now let's deploy the whole thing. 
-While it is perfectly fine to copy the binaries to `/config/netdaemon7` for a _normal_ NetDaemon project, it will fail for Blazor.
-We need to Publish the WebSite in order to build the web artifacts in `wwwroot`.
+### Publish the Blazor app
 
-![](/img/docs/tutorials/webhost_2_publish.png)
+Publish the web project to include the static files in `wwwroot`.
 
-Just select `Folder` as target and configure the location.
+1. In Visual Studio's **Solution Explorer**, right-click the web project.
+2. Select **Publish** and choose **Folder**.
+3. Set the target location to `./publish` and select **Publish**.
 
-![](/img/docs/tutorials/webhost_3_publish_dlg.png)
+Alternatively, run this command in the web project directory.
 
+```bash title="Publish from the command line"
+dotnet publish -c Release -o ./publish
+```
 
-After every publishing, the NetDaemon AddOn needs to be restarted.
+| Local output | Destination on the Home Assistant host |
+| --- | --- |
+| Contents of `./publish`, including `wwwroot` | `/config/netdaemon7` |
 
-There's one final - but important! - step: you need to enable and map the port where the Kestrel is listening in the configuration section of the AddOn.
-![](/img/docs/tutorials/webhost_4_port.png)
+After copying the files, set [Application assembly](../started/upgrade_to_v7.md#home-assistant-add-on)
+to the web project's entry DLL and restart the add-on after each deployment.
+
+### Map the Kestrel port
+
+The host port is unset by default. In the NetDaemon V7 add-on's **Network**
+settings, assign an available host port to `10000/tcp`. This example uses
+`10000` on both sides.
+
+<ol className="port-map" aria-label="Example port mapping">
+  <li>Host <code>10000</code></li>
+  <li>Add-on <code>10000/tcp</code></li>
+  <li>Kestrel <code>10000</code></li>
+</ol>
+
+Save the settings and restart the add-on. Open `/mini` on your Home Assistant
+host using the host port you selected.
 
 ## Limitations
 The Kestrel server will not be available via your Nabu Casa cloud link as it only directs to your HA port on :8123.

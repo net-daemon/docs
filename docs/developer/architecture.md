@@ -3,7 +3,22 @@ id: architecture
 title: Architecture of NetDaemon
 ---
 
-![](/img/docs/dev/overall_architecture.png)
+Each arrow points to a project dependency in the core runtime.
+
+```mermaid
+flowchart TD
+    accTitle: Core NetDaemon project dependencies
+    accDescr: The default host references Runtime. Runtime references AppModel, HassModel and Client. HassModel also references Client.
+    Host(Default host) --> Runtime(Runtime)
+    Runtime --> AppModel(AppModel)
+    Runtime --> HassModel(HassModel)
+    Runtime --> Client(Client)
+    HassModel --> Client
+    class Runtime runtime
+```
+
+The default host also includes extensions for logging, scheduling, text to speech
+and MQTT entity management.
 
 ## Namespaces in NetDaemon github project
 

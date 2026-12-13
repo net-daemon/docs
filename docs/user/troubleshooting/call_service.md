@@ -9,7 +9,9 @@ There are a number of reasons service calls using `CallService` does not work wh
 
 ### Problems with the actual device/entity
 
-Please check that the device/entity responds to service calls using the GUI. You can find the tool for calling services under the menu item `Developer Tools` and select the `SERVICES" tab. Call the service from there with the exact parameters you are using in NetDaemon. If this works as expected it is time to check what the actual service call is.
+In Home Assistant, open **Developer tools → Actions** and run the same action
+with the same parameters as your NetDaemon app. If the device responds,
+check the logs and inspect the event from NetDaemon.
 
 ### Check the logs
 
@@ -17,6 +19,23 @@ If you do faulty service calls it would normally log an error. Please check your
 
 ### Check the service calls that are created from NetDaemon
 
-Home Assistant has a great feature to be able to track events in the GUI. Use menu item `Developer Tools` and select the `EVENTS` tab. Use the `Listen to events` section. Type in `call_service` in the form `Listening to` and press `START LISTENING`. The example image below shows how it could look when you get an event from turning on a light.
+1. In Home Assistant, open **Developer tools → Events**.
+2. Under **Listen to events**, enter `call_service` and select **Start listening**.
+3. Trigger the automation and look for the matching event. Stop listening when you have captured it.
 
-![](/img/docs/trouble/listen_events.png)
+For example, turning on the office light produces an event like this one.
+
+```json title="call_service event excerpt"
+{
+  "event_type": "call_service",
+  "data": {
+    "domain": "light",
+    "service": "turn_on",
+    "service_data": {
+      "entity_id": ["light.office"]
+    }
+  }
+}
+```
+
+Check that the domain, service and target entity match the call in your app.

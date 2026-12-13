@@ -55,108 +55,57 @@ module.exports = {
 
       //... other Algolia params
     },
-  prism: {
-    additionalLanguages: ['csharp', 'powershell'],
-  },
-  navbar: {
-    title: 'NetDaemon',
-    logo: {
-      alt: 'NetDaemon Logo',
-      src: 'img/favicon.png',
+    prism: {
+      additionalLanguages: ['csharp', 'powershell'],
+      darkTheme: {
+        plain: { color: '#dce6fa', backgroundColor: '#0d192e' },
+        styles: [
+          { types: ['keyword', 'boolean', 'tag'], style: { color: '#c3a9ff' } },
+          { types: ['class-name', 'function', 'property', 'attr-name'], style: { color: '#8edbff' } },
+          { types: ['string', 'attr-value'], style: { color: '#ace8bd' } },
+          { types: ['number', 'operator'], style: { color: '#f4c283' } },
+          { types: ['comment', 'prolog'], style: { color: '#95a6c5' } },
+        ],
+      },
     },
-    items: [
-      {
-        to: '/docs/user',
-        activeBasePath: 'docs/user',
-        label: 'Docs',
-        position: 'left',
-      },
-      {
-        to: '/docs/developer',
-        activeBasePath: 'docs/developer',
-        label: 'Developer',
-        position: 'left',
-      },
-      // { to: 'blog', label: 'Blog', position: 'left' },
-      {
-        href: 'https://github.com/net-daemon/netdaemon',
-        label: 'GitHub',
-        position: 'right',
-      },
-      {
-        to: '/docs/user/started/get_started/',
-        label: 'Get Started',
-        position: 'right',
-        className: 'navbar-get-started',
-      },
-    ],
+    navbar: {
+      title: 'NetDaemon',
+      logo: { alt: '', src: 'img/favicon.png' },
+      items: [
+        { to: '/docs/user/', label: 'Docs', position: 'left' },
+        { to: '/docs/developer/', label: 'Developer', position: 'left' },
+        { href: 'https://github.com/net-daemon/netdaemon', label: 'GitHub', position: 'left' },
+        { type: 'search', position: 'right' },
+        {
+          to: '/docs/user/whats_new_v5/',
+          label: 'V7 · .NET 11',
+          position: 'right',
+          className: 'navbar-version',
+        },
+        {
+          to: '/docs/user/started/get_started/',
+          label: 'Get started',
+          position: 'right',
+          className: 'navbar-get-started',
+        },
+      ],
+    },
+    footer: {
+      links: [
+        { label: 'NetDaemon', to: '/', className: 'footer-brand' },
+        { label: 'Docs', to: '/docs/user/' },
+        { label: 'Developer', to: '/docs/developer/' },
+        { label: 'GitHub', href: 'https://github.com/net-daemon/netdaemon' },
+        { label: 'Discord', href: 'https://discord.gg/K3xwfcX' },
+        { label: 'Sponsor', to: '/docs/community/sponsor/' },
+        { label: 'Issues', href: 'https://github.com/net-daemon/netdaemon/issues' },
+      ],
+      copyright: `
+        <a href="https://www.home-assistant.io/developers/credits/#contributors">Home Assistant</a>
+        <a href="https://github.com/ludeeus">HACS</a>
+        <a href="https://www.netlify.com/">Netlify</a>`,
+    },
   },
-  footer: {
-    style: 'dark',
-    links: [
-      {
-        title: 'Docs',
-        items: [
-          {
-            label: 'Getting started',
-            to: '/docs/user/started/get_started',
-          },
-          // {
-          //   label: 'Second Doc',
-          //   to: 'docs/doc2',
-          // },
-        ],
-      },
-      {
-        title: 'Community',
-        items: [
-          {
-            label: 'Discord',
-            href: 'https://discord.gg/K3xwfcX',
-          },
-          {
-            label: 'Sponsor & support NetDeamon',
-            to: 'docs/community/sponsor',
-          },
-        ],
-      },
-      {
-        title: 'Github',
-        items: [
-          {
-            label: 'Issues',
-            href: 'https://github.com/net-daemon/netdaemon/issues',
-          },
-          {
-            label: 'NetDaemon',
-            href: 'https://github.com/net-daemon/netdaemon',
-          },
-        ],
-      },
-      {
-        title: 'Attribution',
-        items: [
-          // {
-          //   label: 'Blog',
-          //   to: 'blog',
-          // },
-          {
-            label: 'HACS - ludeeus',
-            href: 'https://github.com/ludeeus',
-          },
-          {
-            label: 'Home Assistant devs',
-            href: 'https://www.home-assistant.io/developers/credits/#contributors',
-          },
-        ],
-      },
-    ],
-    copyright: `<a href='https://www.netlify.com/'>This site is powered by Netlify</a>`,
-
-    // image: 'https://www.netlify.com/img/global/badges/netlify-color-accent.svg',
-    //image: 'img/favicon.png',
-  },
-},
   presets: [
     [
       '@docusaurus/preset-classic',
@@ -164,7 +113,7 @@ module.exports = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl:
-            'https://github.com/net-daemon/docs/tree/master',
+            'https://github.com/net-daemon/docs/edit/main',
         },
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
