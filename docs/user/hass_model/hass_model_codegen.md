@@ -63,6 +63,7 @@ The generated code contains the following:
 * A record derived from `Entity` for each domain that has entities in Home Assistant
 * A record with all the attributes of all entities in a specific domain, so they can be accessed via typed properties
 * A class `Services` that provides access to all services in Home Assistant via their domain
+* A class `NotificationTargets` that provides strongly-typed targets for Home Assistant `notify.*` services (including `MobileApps`) for use with [Home Assistant notifications](hass_model_notifications.md)
 * Extension methods for each service that takes an entity as a target
 
 The code generator also generates an extension method `AddHomeAssistantGenerated()` that injects different classes to be used in dependency injection for your convenience. Add it to the `program.cs` like this:
